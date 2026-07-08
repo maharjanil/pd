@@ -67,7 +67,6 @@
             transition: all 0.3s ease;
         }
 
-        /* Subtle visual cue: Search box lifts when focused */
         .search-box:focus-within {
             box-shadow: 0 15px 30px rgba(13, 110, 253, 0.2);
             transform: translateY(-2px);
@@ -89,6 +88,42 @@
         }
         .search-box .clear-btn:hover { color: var(--primary-blue); }
 
+        /* Filter Toggle (All / Favorites) */
+        .filter-container {
+            max-width: 600px;
+            margin: 1rem auto 0;
+            padding: 0 1rem;
+        }
+
+        .filter-toggle {
+            background: var(--card-bg);
+            border-radius: 50px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            padding: 0.25rem;
+            position: relative;
+        }
+
+        .filter-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+        }
+
         /* Content Area */
         .content-area {
             padding: 1.5rem 1rem;
@@ -109,11 +144,33 @@
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        /* Subtle visual cue: Cards lift on hover */
         .contact-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 8px 15px rgba(0,0,0,0.08);
         }
+
+        /* Favorite Star Button */
+        .fav-btn {
+            background: none;
+            border: none;
+            color: #cbd5e0; /* Inactive star color */
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0;
+            margin-right: 0.75rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fav-btn:hover { transform: scale(1.2); }
+
+        .fav-btn.active {
+            color: #f59e0b; /* Gold/Amber color for active star */
+        }
+
+        .fav-btn.active:hover { color: #d97706; }
 
         .avatar {
             width: 50px; height: 50px; border-radius: 50%;
@@ -142,7 +199,6 @@
             flex-shrink: 0; margin-left: 1rem;
         }
 
-        /* Interactivity: Call button fills with color on hover */
         .call-btn:hover, .call-btn:active {
             background-color: var(--primary-blue); color: white; transform: scale(1.05);
         }
@@ -179,6 +235,14 @@
         </div>
     </div>
 
+    <!-- Filter Toggle -->
+    <div class="filter-container">
+        <div class="filter-toggle">
+            <button class="filter-btn active" id="filterAll">All Contacts</button>
+            <button class="filter-btn" id="filterFavs"><i class="bi bi-star-fill me-1"></i>Favorites</button>
+        </div>
+    </div>
+
     <!-- Content Area -->
     <main class="content-area">
         <div id="loadingState" class="state-message d-none">
@@ -187,10 +251,16 @@
             <p>Fetching your directory</p>
         </div>
 
-        <div id="idleState" class="state-message">
+        <div id="idleState" class="state-message d-none">
             <i class="bi bi-search idle-icon"></i>
             <h4>Ready to Search</h4>
             <p>Type a name, number, or relation to find contacts.</p>
+        </div>
+
+        <div id="emptyFavsState" class="state-message d-none">
+            <i class="bi bi-star"></i>
+            <h4>No Favorites Yet</h4>
+            <p>Tap the star icon on a contact to add them here.</p>
         </div>
 
         <div id="errorState" class="state-message text-danger d-none">
@@ -199,13 +269,13 @@
             <p>Failed to load the directory. Please check your connection.</p>
         </div>
 
-        <div id="emptyState" class="state-message d-none">
+        <div id="emptySearchState" class="state-message d-none">
             <i class="bi bi-emoji-frown"></i>
             <h4>No Results Found</h4>
             <p>We couldn't find any contacts matching your search.</p>
         </div>
 
-        <div id="resultsContainer"></div>
+        <div id="resultsContainer" class="d-none"></div>
     </main>
 
     <!-- External Libraries -->
@@ -219,25 +289,62 @@
 
         // --- STATE ---
         let directoryData = [];
+        let currentFilter = 'all'; // 'all' or 'favorites'
+        
         const searchInput = document.getElementById('searchInput');
         const clearBtn = document.getElementById('clearBtn');
         const resultsContainer = document.getElementById('resultsContainer');
         const loadingState = document.getElementById('loadingState');
         const idleState = document.getElementById('idleState');
+        const emptyFavsState = document.getElementById('emptyFavsState');
         const errorState = document.getElementById('errorState');
-        const emptyState = document.getElementById('emptyState');
+        const emptySearchState = document.getElementById('emptySearchState');
+        const filterAllBtn = document.getElementById('filterAll');
+        const filterFavsBtn = document.getElementById('filterFavs');
 
         // --- INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', () => {
             loadDirectory();
             searchInput.addEventListener('input', handleSearch);
+            
             clearBtn.addEventListener('click', () => {
                 searchInput.value = '';
                 clearBtn.style.display = 'none';
                 handleSearch();
                 searchInput.focus();
             });
+
+            filterAllBtn.addEventListener('click', () => setFilter('all'));
+            filterFavsBtn.addEventListener('click', () => setFilter('favorites'));
         });
+
+        // --- FAVORITES LOGIC (Local Storage) ---
+        function getFavorites() {
+            const favs = localStorage.getItem('phoneDirectoryFavorites');
+            return favs ? JSON.parse(favs) : [];
+        }
+
+        function saveFavorites(favs) {
+            localStorage.setItem('phoneDirectoryFavorites', JSON.stringify(favs));
+        }
+
+        function toggleFavorite(phone) {
+            let favs = getFavorites();
+            if (favs.includes(phone)) {
+                favs = favs.filter(p => p !== phone);
+            } else {
+                favs.push(phone);
+            }
+            saveFavorites(favs);
+            handleSearch(); // Re-render the view
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            filterAllBtn.classList.toggle('active', filter === 'all');
+            filterFavsBtn.classList.toggle('active', filter === 'favorites');
+            handleSearch();
+        }
 
         // --- DATA FETCHING ---
         async function loadDirectory() {
@@ -261,56 +368,88 @@
             }
         }
 
-        // --- SEARCH LOGIC ---
+        // --- SEARCH & FILTER LOGIC ---
         function handleSearch() {
             const query = searchInput.value.toLowerCase().trim();
             clearBtn.style.display = query ? 'block' : 'none';
 
-            if (!query) {
-                showState('idle');
-                resultsContainer.innerHTML = '';
-                return;
+            let dataToProcess = directoryData;
+
+            // 1. Apply Filter (All vs Favorites)
+            if (currentFilter === 'favorites') {
+                const favPhones = getFavorites();
+                dataToProcess = directoryData.filter(person => favPhones.includes(person.Phone));
+                
+                if (dataToProcess.length === 0 && !query) {
+                    showState('empty-favs');
+                    return;
+                }
+            } else {
+                if (!query) {
+                    showState('idle');
+                    resultsContainer.innerHTML = '';
+                    return;
+                }
             }
 
-            const filtered = directoryData.filter(person => {
-                return (
-                    (person.Name && person.Name.toLowerCase().includes(query)) ||
-                    (person.Phone && person.Phone.includes(query)) ||
-                    (person.Relation && person.Relation.toLowerCase().includes(query))
-                );
-            });
+            // 2. Apply Search Query
+            let finalData = dataToProcess;
+            if (query) {
+                finalData = dataToProcess.filter(person => {
+                    return (
+                        (person.Name && person.Name.toLowerCase().includes(query)) ||
+                        (person.Phone && person.Phone.includes(query)) ||
+                        (person.Relation && person.Relation.toLowerCase().includes(query))
+                    );
+                });
+            }
 
-            if (filtered.length === 0) {
-                showState('empty');
+            // 3. Render Results or Empty State
+            if (finalData.length === 0) {
+                showState('empty-search');
             } else {
                 showState('results');
-                renderResults(filtered);
+                renderResults(finalData);
             }
         }
 
         // --- RENDERING ---
         function renderResults(data) {
             resultsContainer.innerHTML = '';
+            const favPhones = getFavorites();
 
             data.forEach(person => {
                 const name = person.Name || 'Unknown';
-                // Generate initials for the avatar (e.g., "John Smith" -> "JS")
+                const phone = person.Phone ? person.Phone.trim() : '';
                 const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const isFav = favPhones.includes(phone);
                 
                 const card = document.createElement('div');
                 card.className = 'contact-card';
                 
                 card.innerHTML = `
+                    <button class="fav-btn ${isFav ? 'active' : ''}" data-phone="${phone}" title="Toggle Favorite">
+                        <i class="bi ${isFav ? 'bi-star-fill' : 'bi-star'}"></i>
+                    </button>
                     <div class="avatar">${initials}</div>
                     <div class="contact-info">
                         <h5>${name}</h5>
                         <span class="relation-tag">${person.Relation || 'N/A'}</span>
                     </div>
-                    <a href="tel:${person.Phone}" class="call-btn" title="Call ${name}">
+                    <a href="tel:${phone}" class="call-btn" title="Call ${name}">
                         <i class="bi bi-telephone-fill"></i>
                     </a>
                 `;
                 resultsContainer.appendChild(card);
+            });
+
+            // Attach click listeners to the new favorite buttons
+            document.querySelectorAll('.fav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const phone = btn.getAttribute('data-phone');
+                    if (phone) toggleFavorite(phone);
+                });
             });
         }
 
@@ -318,15 +457,17 @@
         function showState(state) {
             loadingState.classList.add('d-none');
             idleState.classList.add('d-none');
+            emptyFavsState.classList.add('d-none');
             errorState.classList.add('d-none');
-            emptyState.classList.add('d-none');
+            emptySearchState.classList.add('d-none');
             resultsContainer.classList.add('d-none');
 
             switch(state) {
                 case 'loading': loadingState.classList.remove('d-none'); break;
                 case 'idle': idleState.classList.remove('d-none'); break;
+                case 'empty-favs': emptyFavsState.classList.remove('d-none'); break;
                 case 'error': errorState.classList.remove('d-none'); break;
-                case 'empty': emptyState.classList.remove('d-none'); break;
+                case 'empty-search': emptySearchState.classList.remove('d-none'); break;
                 case 'results': resultsContainer.classList.remove('d-none'); break;
             }
         }
