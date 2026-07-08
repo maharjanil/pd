@@ -1,4 +1,4 @@
-const CACHE_NAME = 'phone-directory-v3'; // Updated cache version
+const CACHE_NAME = 'phone-directory-v4'; 
 const APP_SHELL = [
     './',
     './index.html',
