@@ -1,8 +1,7 @@
-const CACHE_NAME = 'phone-directory-v7'; 
+const CACHE_NAME = 'phone-directory-v5';
 const APP_SHELL = [
     './',
     './index.html',
-    './manifest.json',
     './icons/icon-192.png',
     './icons/icon-512.png',
     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
@@ -11,23 +10,28 @@ const APP_SHELL = [
     'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css'
 ];
 
+// Install: Cache App Shell
 self.addEventListener('install', event => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
+        caches.open(CACHE_NAME).then(cache => {
+            console.log('Caching app shell');
+            return cache.addAll(APP_SHELL);
+        })
     );
 });
 
+// Fetch: Serve from cache, fallback to network
 self.addEventListener('fetch', event => {
-    if (event.request.url.includes('script.google.com') || 
-        event.request.url.includes('docs.google.com')) {
-        return;
-    }
-    
+    if (event.request.url.includes('docs.google.com')) return; 
+
     event.respondWith(
-        caches.match(event.request).then(response => response || fetch(event.request))
+        caches.match(event.request).then(response => {
+            return response || fetch(event.request);
+        })
     );
 });
 
+// Activate: Clean up old caches
 self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys().then(cacheNames => {
