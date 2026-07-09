@@ -7,19 +7,13 @@
     <meta name="description" content="Search our phone directory">
     <meta name="theme-color" content="#0d6efd">
     
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="./manifest.json">
-    
-    <!-- Favicon -->
+    <!-- PWA Icons -->
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-    
-    <!-- Apple Touch Icon (for iOS devices) -->
+    <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
     
-    <!-- Apple-specific meta tags -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Directory">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Phone Directory","short_name":"Directory","start_url":".","display":"standalone","background_color":"%23f4f7f6","theme_color":"%230d6efd","icons":[{"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}'>
 
     <!-- Bootstrap 5 & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -44,136 +38,53 @@
             margin: 0;
         }
 
-        /* ===== LOGIN SCREEN ===== */
-        .login-screen {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 1rem;
-        }
-
-        .login-card {
-            background: var(--card-bg);
-            border-radius: 24px;
-            padding: 2.5rem 2rem;
-            width: 100%;
-            max-width: 400px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            text-align: center;
-        }
-
-        .login-icon {
-            width: 80px; height: 80px;
-            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 1.5rem;
-            color: white; font-size: 2rem;
-            box-shadow: 0 10px 25px rgba(13, 110, 253, 0.4);
-        }
-
-        .login-card h2 {
-            font-weight: 700; margin-bottom: 0.5rem; color: var(--text-main);
-        }
-        .login-card p.subtitle {
-            color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;
-        }
-
-        .login-input-group {
-            position: relative; margin-bottom: 1rem; text-align: left;
-        }
-        .login-input-group i {
-            position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
-            color: var(--text-muted); font-size: 1.1rem;
-        }
-        .login-input {
-            width: 100%; padding: 0.9rem 1rem 0.9rem 2.8rem;
-            border: 2px solid #e2e8f0; border-radius: 12px;
-            font-size: 1rem; transition: all 0.2s;
-            background: #f8fafc;
-        }
-        .login-input:focus {
-            outline: none; border-color: var(--primary-blue);
-            background: white; box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
-        }
-
-        .login-btn {
-            width: 100%; padding: 0.9rem;
-            background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
-            color: white; border: none; border-radius: 12px;
-            font-weight: 600; font-size: 1rem; cursor: pointer;
-            margin-top: 0.5rem; transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
-        }
-        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(13, 110, 253, 0.4); }
-        .login-btn:active { transform: translateY(0); }
-        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .login-error {
-            background: #fee; color: #c53030;
-            padding: 0.75rem; border-radius: 10px;
-            font-size: 0.9rem; margin-bottom: 1rem;
-            display: none; border: 1px solid #fed7d7;
-        }
-        .login-error.show { display: block; animation: shake 0.4s; }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-8px); }
-            75% { transform: translateX(8px); }
-        }
-
-        /* ===== APP HEADER (with logout) ===== */
+        /* Header */
         .app-header {
             background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
             color: white;
-            padding: 1.25rem 1rem 4rem;
+            padding: 1.5rem 1rem 4rem;
+            text-align: center;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-header h1 { font-weight: 700; margin-bottom: 0.25rem; font-size: 1.5rem; }
+        .app-header p { opacity: 0.8; font-size: 0.9rem; margin: 0; }
+
+        /* Floating Search Container */
+        .search-container {
+            margin-top: -2.5rem;
+            position: relative;
+            z-index: 10;
+            padding: 0 1rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .search-box {
+            background: var(--card-bg);
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.3s ease;
         }
 
-        .app-header .brand { display: flex; align-items: center; }
-        .app-header h1 { font-weight: 700; margin: 0; font-size: 1.3rem; }
-        .app-header p { opacity: 0.8; font-size: 0.8rem; margin: 0; }
-
-        .logout-btn {
-            background: rgba(255,255,255,0.2);
-            color: white; border: none;
-            padding: 0.5rem 1rem; border-radius: 50px;
-            font-size: 0.85rem; font-weight: 600;
-            cursor: pointer; transition: all 0.2s;
-            display: flex; align-items: center; gap: 0.4rem;
-        }
-        .logout-btn:hover { background: rgba(255,255,255,0.3); }
-
-        /* ===== REST OF APP STYLES ===== */
-        .search-container {
-            margin-top: -2.5rem; position: relative; z-index: 10;
-            padding: 0 1rem; max-width: 600px; margin-left: auto; margin-right: auto;
-        }
-        .search-box {
-            background: var(--card-bg); border-radius: 50px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-            display: flex; align-items: center;
-            padding: 0.5rem 1.5rem; transition: all 0.3s ease;
-        }
         .search-box:focus-within {
             box-shadow: 0 15px 30px rgba(13, 110, 253, 0.2);
             transform: translateY(-2px);
         }
+
         .search-box i.bi-search { color: var(--text-muted); font-size: 1.2rem; }
+
         .search-box input {
             border: none; outline: none; flex: 1;
             padding: 0.8rem 1rem; font-size: 1rem;
             background: transparent; color: var(--text-main);
         }
         .search-box input::placeholder { color: #a0aec0; }
+
         .search-box .clear-btn {
             background: none; border: none; color: var(--text-muted);
             font-size: 1.2rem; cursor: pointer; display: none;
@@ -181,47 +92,88 @@
         }
         .search-box .clear-btn:hover { color: var(--primary-blue); }
 
-        .filter-container { max-width: 600px; margin: 1rem auto 0; padding: 0 1rem; }
+        /* Filter Toggle (All / Favorites) */
+        .filter-container {
+            max-width: 600px;
+            margin: 1rem auto 0;
+            padding: 0 1rem;
+        }
+
         .filter-toggle {
-            background: var(--card-bg); border-radius: 50px;
+            background: var(--card-bg);
+            border-radius: 50px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            display: flex; padding: 0.25rem; position: relative;
+            display: flex;
+            padding: 0.25rem;
+            position: relative;
         }
+
         .filter-btn {
-            flex: 1; background: transparent; border: none;
-            padding: 0.6rem 1rem; border-radius: 50px;
-            font-weight: 600; font-size: 0.9rem;
-            color: var(--text-muted); cursor: pointer;
-            transition: all 0.3s ease; z-index: 1;
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1;
         }
+
         .filter-btn.active {
-            background: var(--primary-blue); color: white;
+            background: var(--primary-blue);
+            color: white;
             box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
         }
 
-        .content-area { padding: 1.5rem 1rem; max-width: 600px; margin: 0 auto; }
+        /* Content Area */
+        .content-area {
+            padding: 1.5rem 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
 
+        /* Modern Contact Cards */
         .contact-card {
-            background: var(--card-bg); border-radius: 16px;
-            padding: 1rem 1.25rem; margin-bottom: 1rem;
-            display: flex; align-items: center;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
             box-shadow: 0 2px 4px rgba(0,0,0,0.02);
             border: 1px solid rgba(0,0,0,0.03);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
+
         .contact-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 8px 15px rgba(0,0,0,0.08);
         }
 
+        /* Favorite Star Button */
         .fav-btn {
-            background: none; border: none; color: #cbd5e0;
-            font-size: 1.4rem; cursor: pointer; padding: 0;
-            margin-right: 0.75rem; transition: all 0.2s ease;
-            display: flex; align-items: center; justify-content: center;
+            background: none;
+            border: none;
+            color: #cbd5e0;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0;
+            margin-right: 0.75rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
         .fav-btn:hover { transform: scale(1.2); }
-        .fav-btn.active { color: #f59e0b; }
+
+        .fav-btn.active {
+            color: #f59e0b;
+        }
+
         .fav-btn.active:hover { color: #d97706; }
 
         .avatar {
@@ -238,133 +190,97 @@
             font-size: 1.05rem; font-weight: 600; margin: 0 0 0.25rem 0;
             color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
+
         .relation-tag {
             display: inline-block; background-color: #ebf5ff; color: var(--primary-blue);
             font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 20px;
         }
+
         .call-btn {
             width: 45px; height: 45px; background-color: #e6f0ff; color: var(--primary-blue);
             border-radius: 50%; display: flex; align-items: center; justify-content: center;
             font-size: 1.2rem; text-decoration: none; transition: all 0.2s ease;
             flex-shrink: 0; margin-left: 1rem;
         }
+
         .call-btn:hover, .call-btn:active {
             background-color: var(--primary-blue); color: white; transform: scale(1.05);
         }
 
+        /* States (Idle, Empty, Error) */
         .state-message { text-align: center; padding: 3rem 1rem; }
         .state-message i { font-size: 4rem; color: #cbd5e0; margin-bottom: 1rem; display: block; }
         .state-message h4 { color: var(--text-main); font-weight: 600; margin-bottom: 0.5rem; }
         .state-message p { color: var(--text-muted); font-size: 0.95rem; }
         .state-message.text-danger i { color: #e53e3e; }
 
+        /* Animations */
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
         .idle-icon { animation: pulse 2s infinite ease-in-out; }
+
         @keyframes spin { 100% { transform: rotate(360deg); } }
         .spin { animation: spin 1s linear infinite; }
     </style>
 </head>
 <body>
 
-    <!-- ===== LOGIN SCREEN ===== -->
-    <div id="loginScreen" class="login-screen">
-        <div class="login-card">
-            <div class="login-icon">
-                <i class="bi bi-telephone-forward-fill"></i>
-            </div>
-            <h2>Phone Directory</h2>
-            <p class="subtitle">Please sign in to access your contacts</p>
-            
-            <div id="loginError" class="login-error">
-                <i class="bi bi-exclamation-circle me-1"></i>
-                <span id="loginErrorMsg">Invalid username or password</span>
-            </div>
+    <!-- Header -->
+    <header class="app-header">
+        <h1><i class="bi bi-telephone-forward-fill me-2"></i>Phone Directory</h1>
+        <p>Find your contacts instantly</p>
+    </header>
 
-            <form id="loginForm">
-                <div class="login-input-group">
-                    <i class="bi bi-person-fill"></i>
-                    <input type="text" id="usernameInput" class="login-input" placeholder="Username" autocomplete="username" required>
-                </div>
-                <div class="login-input-group">
-                    <i class="bi bi-lock-fill"></i>
-                    <input type="password" id="passwordInput" class="login-input" placeholder="Password" autocomplete="current-password" required>
-                </div>
-                <button type="submit" class="login-btn" id="loginBtn">
-                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
-                </button>
-            </form>
+    <!-- Floating Search -->
+    <div class="search-container">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchInput" placeholder="Search name, phone, or relation..." autofocus>
+            <button class="clear-btn" id="clearBtn"><i class="bi bi-x-circle-fill"></i></button>
         </div>
     </div>
 
-    <!-- ===== MAIN APP (Hidden until login) ===== -->
-    <div id="appContainer" style="display: none;">
-        
-        <!-- Header with Logout -->
-        <header class="app-header">
-            <div class="brand">
-                <div>
-                    <h1><i class="bi bi-telephone-forward-fill me-2"></i>Phone Directory</h1>
-                    <p>Find your contacts instantly</p>
-                </div>
-            </div>
-            <button class="logout-btn" id="logoutBtn" title="Logout">
-                <i class="bi bi-box-arrow-right"></i>
-                <span class="d-none d-sm-inline">Logout</span>
-            </button>
-        </header>
-
-        <!-- Floating Search -->
-        <div class="search-container">
-            <div class="search-box">
-                <i class="bi bi-search"></i>
-                <input type="text" id="searchInput" placeholder="Search name, phone, or relation...">
-                <button class="clear-btn" id="clearBtn"><i class="bi bi-x-circle-fill"></i></button>
-            </div>
+    <!-- Filter Toggle -->
+    <div class="filter-container">
+        <div class="filter-toggle">
+            <button class="filter-btn active" id="filterAll">All Contacts</button>
+            <button class="filter-btn" id="filterFavs"><i class="bi bi-star-fill me-1"></i>Favorites</button>
         </div>
-
-        <!-- Filter Toggle -->
-        <div class="filter-container">
-            <div class="filter-toggle">
-                <button class="filter-btn active" id="filterAll">All Contacts</button>
-                <button class="filter-btn" id="filterFavs"><i class="bi bi-star-fill me-1"></i>Favorites</button>
-            </div>
-        </div>
-
-        <!-- Content Area -->
-        <main class="content-area">
-            <div id="loadingState" class="state-message d-none">
-                <i class="bi bi-arrow-repeat spin"></i>
-                <h4>Loading...</h4>
-                <p>Fetching your directory</p>
-            </div>
-
-            <div id="idleState" class="state-message d-none">
-                <i class="bi bi-search idle-icon"></i>
-                <h4>Ready to Search</h4>
-                <p>Type a name, number, or relation to find contacts.</p>
-            </div>
-
-            <div id="emptyFavsState" class="state-message d-none">
-                <i class="bi bi-star"></i>
-                <h4>No Favorites Yet</h4>
-                <p>Tap the star icon on a contact to add them here.</p>
-            </div>
-
-            <div id="errorState" class="state-message text-danger d-none">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-                <h4>Oops! Something went wrong</h4>
-                <p>Failed to load the directory. Please check your connection.</p>
-            </div>
-
-            <div id="emptySearchState" class="state-message d-none">
-                <i class="bi bi-emoji-frown"></i>
-                <h4>No Results Found</h4>
-                <p>We couldn't find any contacts matching your search.</p>
-            </div>
-
-            <div id="resultsContainer" class="d-none"></div>
-        </main>
     </div>
+
+    <!-- Content Area -->
+    <main class="content-area">
+        <div id="loadingState" class="state-message d-none">
+            <i class="bi bi-arrow-repeat spin"></i>
+            <h4>Loading...</h4>
+            <p>Fetching your directory</p>
+        </div>
+
+        <div id="idleState" class="state-message d-none">
+            <i class="bi bi-search idle-icon"></i>
+            <h4>Ready to Search</h4>
+            <p>Type a name, number, or relation to find contacts.</p>
+        </div>
+
+        <div id="emptyFavsState" class="state-message d-none">
+            <i class="bi bi-star"></i>
+            <h4>No Favorites Yet</h4>
+            <p>Tap the star icon on a contact to add them here.</p>
+        </div>
+
+        <div id="errorState" class="state-message text-danger d-none">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <h4>Oops! Something went wrong</h4>
+            <p>Failed to load the directory. Please check your connection.</p>
+        </div>
+
+        <div id="emptySearchState" class="state-message d-none">
+            <i class="bi bi-emoji-frown"></i>
+            <h4>No Results Found</h4>
+            <p>We couldn't find any contacts matching your search.</p>
+        </div>
+
+        <div id="resultsContainer" class="d-none"></div>
+    </main>
 
     <!-- External Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -372,121 +288,10 @@
 
     <!-- App JavaScript -->
     <script>
-        // ============================================
-        // 🔐 GOOGLE APPS SCRIPT ENDPOINT
-        // ============================================
-        // PASTE YOUR DEPLOYED GAS WEB APP URL HERE
-        const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwSzEeA4FKyE7AwQzcGTtYW6A-H-q5wIpo07Zypz3FEIhU_g3dLXr9yxKO472-ns1-Q/exec';
+        // --- CONFIGURATION ---
+        const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTENWe1Qp3ojkeAr_bBwdujlOdFPVtNsaNYB8cQ7INXBr3kg5LuN5MkSwPuJspOmWRjy9yP3Fu22yK0/pub?output=csv';
 
-        // ============================================
-        // 🔒 AUTHENTICATION LOGIC
-        // ============================================
-        const loginScreen = document.getElementById('loginScreen');
-        const appContainer = document.getElementById('appContainer');
-        const loginForm = document.getElementById('loginForm');
-        const loginError = document.getElementById('loginError');
-        const loginErrorMsg = document.getElementById('loginErrorMsg');
-        const usernameInput = document.getElementById('usernameInput');
-        const passwordInput = document.getElementById('passwordInput');
-        const loginBtn = document.getElementById('loginBtn');
-        const logoutBtn = document.getElementById('logoutBtn');
-
-        // Check if user is already logged in
-        function checkAuth() {
-            const token = sessionStorage.getItem('pd_token');
-            const username = sessionStorage.getItem('pd_username');
-            
-            if (token && username) {
-                showApp();
-            } else {
-                showLogin();
-            }
-        }
-
-        function showLogin() {
-            loginScreen.style.display = 'flex';
-            appContainer.style.display = 'none';
-        }
-
-        function showApp() {
-            loginScreen.style.display = 'none';
-            appContainer.style.display = 'block';
-            
-            // Load directory data when app is shown
-            if (directoryData.length === 0) {
-                loadDirectory();
-            }
-        }
-
-        // Handle login form submission
-        loginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const username = usernameInput.value.trim();
-            const password = passwordInput.value;
-
-            // Disable button and show loading
-            loginBtn.disabled = true;
-            loginBtn.innerHTML = '<i class="bi bi-arrow-repeat spin me-1"></i> Signing in...';
-            loginError.classList.remove('show');
-
-            try {
-                // Send login request to Google Apps Script
-                const response = await fetch(GAS_ENDPOINT, {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8',
-                    },
-                    body: JSON.stringify({
-                        action: 'login',
-                        username: username,
-                        password: password
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    // Successful login
-                    sessionStorage.setItem('pd_token', result.token);
-                    sessionStorage.setItem('pd_username', result.username);
-                    showApp();
-                } else {
-                    showLoginError(result.error || 'Invalid credentials');
-                }
-            } catch (error) {
-                console.error('Login error:', error);
-                showLoginError('Connection error. Please try again.');
-            } finally {
-                // Re-enable button
-                loginBtn.disabled = false;
-                loginBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In';
-            }
-        });
-
-        function showLoginError(message) {
-            loginErrorMsg.textContent = message;
-            loginError.classList.add('show');
-            loginError.style.animation = 'none';
-            setTimeout(() => { loginError.style.animation = ''; }, 10);
-        }
-
-        // Handle logout
-        logoutBtn.addEventListener('click', () => {
-            if (confirm('Are you sure you want to logout?')) {
-                sessionStorage.clear();
-                directoryData = [];
-                showLogin();
-            }
-        });
-
-        // Check auth on page load
-        checkAuth();
-
-        // ============================================
-        // 📇 DIRECTORY APP LOGIC
-        // ============================================
+        // --- STATE ---
         let directoryData = [];
         let currentFilter = 'all';
         
@@ -501,23 +306,32 @@
         const filterAllBtn = document.getElementById('filterAll');
         const filterFavsBtn = document.getElementById('filterFavs');
 
-        searchInput.addEventListener('input', handleSearch);
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            clearBtn.style.display = 'none';
-            handleSearch();
-            searchInput.focus();
-        });
-        filterAllBtn.addEventListener('click', () => setFilter('all'));
-        filterFavsBtn.addEventListener('click', () => setFilter('favorites'));
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDirectory();
+            searchInput.addEventListener('input', handleSearch);
+            
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.style.display = 'none';
+                handleSearch();
+                searchInput.focus();
+            });
 
+            filterAllBtn.addEventListener('click', () => setFilter('all'));
+            filterFavsBtn.addEventListener('click', () => setFilter('favorites'));
+        });
+
+        // --- FAVORITES LOGIC (Local Storage) ---
         function getFavorites() {
             const favs = localStorage.getItem('phoneDirectoryFavorites');
             return favs ? JSON.parse(favs) : [];
         }
+
         function saveFavorites(favs) {
             localStorage.setItem('phoneDirectoryFavorites', JSON.stringify(favs));
         }
+
         function toggleFavorite(phone) {
             let favs = getFavorites();
             if (favs.includes(phone)) {
@@ -528,6 +342,7 @@
             saveFavorites(favs);
             handleSearch();
         }
+
         function setFilter(filter) {
             currentFilter = filter;
             filterAllBtn.classList.toggle('active', filter === 'all');
@@ -535,61 +350,39 @@
             handleSearch();
         }
 
+        // --- DATA FETCHING ---
         async function loadDirectory() {
             showState('loading');
-            
-            const token = sessionStorage.getItem('pd_token');
-            
             try {
-                // Request data from Google Apps Script with token
-                const response = await fetch(GAS_ENDPOINT, {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8',
-                    },
-                    body: JSON.stringify({
-                        action: 'getData',
-                        token: token
-                    })
+                const response = await fetch(SHEET_CSV_URL);
+                if (!response.ok) throw new Error('Network error');
+                
+                const csvText = await response.text();
+                const parsed = Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    transformHeader: header => header.trim()
                 });
 
-                const result = await response.json();
-
-                if (result.success) {
-                    // Parse CSV data
-                    const parsed = Papa.parse(result.data, {
-                        header: true,
-                        skipEmptyLines: true,
-                        transformHeader: header => header.trim()
-                    });
-
-                    directoryData = parsed.data;
-                    showState('idle');
-                } else {
-                    // Token invalid or expired
-                    if (result.error === 'Invalid or expired token') {
-                        sessionStorage.clear();
-                        showLogin();
-                        showLoginError('Session expired. Please login again.');
-                    } else {
-                        showState('error');
-                    }
-                }
+                directoryData = parsed.data;
+                showState('idle'); 
             } catch (error) {
-                console.error('Error loading directory:', error);
+                console.error('Error loading sheet:', error);
                 showState('error');
             }
         }
 
+        // --- SEARCH & FILTER LOGIC ---
         function handleSearch() {
             const query = searchInput.value.toLowerCase().trim();
             clearBtn.style.display = query ? 'block' : 'none';
+
             let dataToProcess = directoryData;
 
             if (currentFilter === 'favorites') {
                 const favPhones = getFavorites();
                 dataToProcess = directoryData.filter(person => favPhones.includes(person.Phone));
+                
                 if (dataToProcess.length === 0 && !query) {
                     showState('empty-favs');
                     return;
@@ -621,6 +414,7 @@
             }
         }
 
+        // --- RENDERING ---
         function renderResults(data) {
             resultsContainer.innerHTML = '';
             const favPhones = getFavorites();
@@ -633,6 +427,7 @@
                 
                 const card = document.createElement('div');
                 card.className = 'contact-card';
+                
                 card.innerHTML = `
                     <button class="fav-btn ${isFav ? 'active' : ''}" data-phone="${phone}" title="Toggle Favorite">
                         <i class="bi ${isFav ? 'bi-star-fill' : 'bi-star'}"></i>
@@ -658,6 +453,7 @@
             });
         }
 
+        // --- UI STATE MANAGEMENT ---
         function showState(state) {
             loadingState.classList.add('d-none');
             idleState.classList.add('d-none');
